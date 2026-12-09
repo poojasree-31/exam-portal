@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule, History & Results - Student{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Exam Schedule, History & Published Results</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h2 class="h6 mb-0">Upcoming Exam Schedule</h2>
+    </div>
+    <div class="card-body p-0">
+        {% if upcoming %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Examination</th>
+                            <th>Course</th>
+                            <th>Examiner</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in upcoming %}
+                        <tr>
+                            <td>{{ b.slot.slot_date }}</td>
+                            <td>{{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}</td>
+                            <td class="fw-semibold">{{ b.slot.examination.exam_name }}</td>
+                            <td>{{ b.slot.examination.course.course_code }}</td>
+                            <td>{{ b.slot.examiner.name }}</td>
+                            <td><span class="badge bg-primary">{{ b.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-3 mb-0 text-muted">No upcoming scheduled examinations.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h2 class="h6 mb-0">Published Results & Feedback</h2>
+    </div>
+    <div class="card-body p-0">
+        {% if published_results %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Examination</th>
+                            <th>Course</th>
+                            <th>Examiner</th>
+                            <th>Total Marks</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in published_results %}
+                        <tr>
+                            <td class="fw-semibold">{{ b.slot.examination.exam_name }}</td>
+                            <td>{{ b.slot.examination.course.course_code }}</td>
+                            <td>{{ b.slot.examiner.name }}</td>
+                            <td><strong>{{ b.evaluation.total_marks }}</strong> / {{ b.slot.examination.max_marks }}</td>
+                            <td>{{ b.evaluation.remarks or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-3 mb-0 text-muted">No published results available yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h2 class="h6 mb-0">Examination History</h2>
+    </div>
+    <div class="card-body p-0">
+        {% if past_exams %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Examination</th>
+                            <th>Examiner</th>
+                            <th>Booking Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in past_exams %}
+                        <tr>
+                            <td>{{ b.slot.slot_date }}</td>
+                            <td>{{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ b.slot.examination.exam_name }}</td>
+                            <td>{{ b.slot.examiner.name }}</td>
+                            <td><span class="badge bg-secondary">{{ b.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-3 mb-0 text-muted">No past or cancelled examination records yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

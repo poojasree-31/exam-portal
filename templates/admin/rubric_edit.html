@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Rubric - {{ exam.exam_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Edit Rubric Criterion</h1>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="criterion_name" class="form-label">Criterion Name *</label>
+                        <input type="text" class="form-control" id="criterion_name" name="criterion_name"
+                               value="{{ rubric.criterion_name }}" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="max_marks" class="form-label">Max Marks *</label>
+                            <input type="number" class="form-control" id="max_marks" name="max_marks" min="1"
+                                   value="{{ rubric.max_marks }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="weightage" class="form-label">Weightage (%) *</label>
+                            <input type="number" class="form-control" id="weightage" name="weightage" step="0.01" min="0.01" max="100"
+                                   value="{{ rubric.weightage }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="2">{{ rubric.description or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="is_active" class="form-label">Status</label>
+                        <select class="form-select" id="is_active" name="is_active">
+                            <option value="1" {% if rubric.is_active %}selected{% endif %}>Active</option>
+                            <option value="0" {% if not rubric.is_active %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a href="{{ url_for('admin.rubrics_manage', exam_id=exam.id) }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied - Examination Management Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 text-danger mb-2">403 - Access Denied</h1>
+                <p class="text-muted mb-4">
+                    You do not have permission to view this page with your current role.
+                </p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Go to My Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.exam_name }} - Examination Details{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">{{ exam.exam_name }}</h1>
+        <span class="text-muted">{{ exam.course.course_code }} — {{ exam.course.course_name }}</span>
+        <span class="badge bg-secondary ms-2">{{ exam.status }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.rubrics_manage', exam_id=exam.id) }}" class="btn btn-dark">Manage Rubrics</a>
+        <a href="{{ url_for('admin.exam_edit', exam_id=exam.id) }}" class="btn btn-outline-primary">Edit Exam</a>
+        <a href="{{ url_for('admin.exams_list') }}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h2 class="h6 mb-0">Examination Overview</h2>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Type</dt>
+                    <dd class="col-sm-7">{{ exam.exam_type }}</dd>
+                    <dt class="col-sm-5">Duration</dt>
+                    <dd class="col-sm-7">{{ exam.duration_minutes }} minutes</dd>
+                    <dt class="col-sm-5">Maximum Marks</dt>
+                    <dd class="col-sm-7">{{ exam.max_marks }}</dd>
+                    <dt class="col-sm-5">Slot Creation</dt>
+                    <dd class="col-sm-7">{{ exam.slot_creation_start }} to {{ exam.slot_creation_end }}</dd>
+                    <dt class="col-sm-5">Slot Booking</dt>
+                    <dd class="col-sm-7">{{ exam.booking_start }} to {{ exam.booking_end }}</dd>
+                    <dt class="col-sm-5">Active Rubric Weightage</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge {% if weightage_ok %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {{ exam.active_rubrics_weightage }}% / 100%
+                        </span>
+                    </dd>
+                </dl>
+                <hr>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <form method="POST" action="{{ url_for('admin.exam_open_slot_creation', exam_id=exam.id) }}">
+                        <button type="submit" class="btn btn-sm btn-success"
+                                {% if exam.status == 'Slot Creation' %}disabled{% endif %}>
+                            Open Slot Creation
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.exam_close_slot_creation', exam_id=exam.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-warning"
+                                {% if exam.status != 'Slot Creation' %}disabled{% endif %}>
+                            Close Slot Creation
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.exam_open_booking', exam_id=exam.id) }}">
+                        <button type="submit" class="btn btn-sm btn-primary"
+                                {% if exam.status == 'Booking Open' %}disabled{% endif %}>
+                            Open Booking
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.exam_close_booking', exam_id=exam.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                {% if exam.status != 'Booking Open' %}disabled{% endif %}>
+                            Close Booking
+                        </button>
+                    </form>
+                </div>
+                <div class="small text-muted mt-2">
+                    Slot creation / booking actions are active only when both the status is open AND today is within the configured dates.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h2 class="h6 mb-0">Assigned Examiners</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.exam_assign_examiner', exam_id=exam.id) }}" class="d-flex gap-2 mb-3">
+                    <select name="examiner_id" class="form-select" required>
+                        <option value="">-- Select Approved Examiner --</option>
+                        {% for ex in unassigned_examiners %}
+                            <option value="{{ ex.id }}">{{ ex.name }} ({{ ex.department or 'No Dept' }})</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Assign</button>
+                </form>
+
+                {% if not unassigned_examiners and not exam.exam_examiners %}
+                    <p class="text-muted small mb-0">No approved examiners available yet.</p>
+                {% endif %}
+
+                {% if exam.exam_examiners %}
+                    <ul class="list-group">
+                        {% for ea in exam.exam_examiners %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ ea.examiner.name }}</strong>
+                                <span class="text-muted small">({{ ea.examiner.department or 'No Dept' }})</span>
+                            </div>
+                            <form method="POST" action="{{ url_for('admin.exam_remove_examiner', exam_id=exam.id, examiner_id=ea.examiner_id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small mb-0">No examiners assigned to this examination yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h6 mb-0">Results</h2></div>
+    <div class="card-body d-flex justify-content-between align-items-center">
+        <span>
+            Evaluations saved: <strong>{{ evaluated_count }}</strong>.
+            Students {% if exam.results_published %}<span class="badge bg-success">can see</span>{% else %}<span class="badge bg-secondary">cannot see</span>{% endif %} their marks.
+        </span>
+        <form method="POST" action="{{ url_for('admin.exam_publish_results', exam_id=exam.id) }}">
+            <input type="hidden" name="publish" value="{{ 0 if exam.results_published else 1 }}">
+            <button class="btn btn-sm {% if exam.results_published %}btn-outline-secondary{% else %}btn-success{% endif %}">
+                {% if exam.results_published %}Hide Results{% else %}Publish Results{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0">Rubrics Summary</h2>
+        <a href="{{ url_for('admin.rubrics_manage', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">Add / Edit Rubrics</a>
+    </div>
+    <div class="card-body p-0">
+        {% if exam.rubrics %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Criterion</th>
+                            <th>Criterion Max Marks</th>
+                            <th>Weightage (%)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in exam.rubrics %}
+                        <tr>
+                            <td>{{ r.criterion_name }}</td>
+                            <td>{{ r.max_marks }}</td>
+                            <td>{{ r.weightage }}%</td>
+                            <td>
+                                <span class="badge {% if r.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if r.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-3 mb-0 text-muted">No rubrics added yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

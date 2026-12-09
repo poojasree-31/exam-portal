@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Examination Management Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Admin Dashboard</h1>
+        <p class="text-muted mb-0">Welcome, <strong>{{ current_user.full_name }}</strong>.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.course_create') }}" class="btn btn-outline-primary">+ New Course</a>
+        <a href="{{ url_for('admin.exam_create') }}" class="btn btn-primary">+ New Examination</a>
+        <a href="{{ url_for('admin.examiner_add') }}" class="btn btn-outline-dark">+ Add Examiner</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg-2">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Courses</div>
+                <div class="h2 mb-1">{{ stats.courses }}</div>
+                <a href="{{ url_for('admin.courses_list') }}" class="small text-decoration-none">Manage &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Examinations</div>
+                <div class="h2 mb-1">{{ stats.examinations }}</div>
+                <a href="{{ url_for('admin.exams_list') }}" class="small text-decoration-none">Manage &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Examiners</div>
+                <div class="h2 mb-1">{{ stats.examiners }}</div>
+                <a href="{{ url_for('admin.examiners_list') }}" class="small text-decoration-none">
+                    Manage
+                    {% if stats.pending_examiners %}
+                        <span class="badge bg-warning text-dark">{{ stats.pending_examiners }} pending</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Students</div>
+                <div class="h2 mb-1">{{ stats.students }}</div>
+                <span class="small text-muted">Registered</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Exam Slots</div>
+                <div class="h2 mb-1">{{ stats.slots }}</div>
+                <span class="small text-muted">Created</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bookings</div>
+                <div class="h2 mb-1">{{ stats.bookings }}</div>
+                <span class="small text-muted">Total records</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0">Recent Examinations</h2>
+        <a href="{{ url_for('admin.exams_list') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_exams %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Exam</th>
+                            <th>Course</th>
+                            <th>Type</th>
+                            <th>Rubric Weightage</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in recent_exams %}
+                        <tr>
+                            <td>{{ exam.exam_name }}</td>
+                            <td>{{ exam.course.course_code }}</td>
+                            <td>{{ exam.exam_type }}</td>
+                            <td>
+                                <span class="badge {% if exam.active_rubrics_weightage == 100 %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                    {{ exam.active_rubrics_weightage }}%
+                                </span>
+                            </td>
+                            <td><span class="badge bg-secondary">{{ exam.status }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.exam_detail', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-3 mb-0 text-muted">No examinations created yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

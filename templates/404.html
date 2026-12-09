@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Examination Management Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 text-danger mb-2">404 - Page Not Found</h1>
+                <p class="text-muted mb-4">
+                    The page you are looking for does not exist.
+                </p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Go to My Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Examinations - Student{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Search & Filter Examinations</h1>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('student.exams_list') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="q" class="form-label small">Search by Exam or Course Name</label>
+                <input type="text" class="form-control" id="q" name="q" value="{{ q }}" placeholder="e.g. Viva, CS101...">
+            </div>
+            <div class="col-md-3">
+                <label for="course_id" class="form-label small">Course</label>
+                <select class="form-select" id="course_id" name="course_id">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}
+                        <option value="{{ c.id }}" {% if selected_course_id == c.id %}selected{% endif %}>
+                            {{ c.course_code }} - {{ c.course_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="exam_type" class="form-label small">Examination Type</label>
+                <select class="form-select" id="exam_type" name="exam_type">
+                    <option value="">All Types</option>
+                    {% for t in exam_types %}
+                        <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <a href="{{ url_for('student.exams_list') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if exams %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Examination</th>
+                            <th>Course</th>
+                            <th>Type</th>
+                            <th>Duration</th>
+                            <th>Booking Window</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ex in exams %}
+                        <tr>
+                            <td class="fw-semibold">{{ ex.exam_name }}</td>
+                            <td>{{ ex.course.course_code }} — {{ ex.course.course_name }}</td>
+                            <td>{{ ex.exam_type }}</td>
+                            <td>{{ ex.duration_minutes }} min</td>
+                            <td class="small">{{ ex.booking_start }} to {{ ex.booking_end }}</td>
+                            <td>
+                                <span class="badge {% if ex.is_booking_open() %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ ex.status }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                {% if ex.id in booked_exam_ids %}
+                                    <span class="badge bg-primary me-1">Booked</span>
+                                {% endif %}
+                                <a href="{{ url_for('student.exam_detail', exam_id=ex.id) }}" class="btn btn-sm btn-outline-primary">View Slots</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-4 mb-0 text-muted">No examinations match your search criteria.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Courses - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Courses</h1>
+    <a href="{{ url_for('admin.course_create') }}" class="btn btn-primary">+ Create Course</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if courses %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Exams</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr>
+                            <td class="fw-semibold">{{ course.course_code }}</td>
+                            <td>{{ course.course_name }}</td>
+                            <td class="text-muted small">{{ course.description or '—' }}</td>
+                            <td>{{ course.examinations|length }}</td>
+                            <td>
+                                <span class="badge {% if course.status == 'Active' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ course.status }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('admin.course_detail', course_id=course.id) }}" class="btn btn-sm btn-outline-info">View</a>
+                                    <a href="{{ url_for('admin.course_edit', course_id=course.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form method="POST" action="{{ url_for('admin.course_delete', course_id=course.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            {% if course.has_bookings_or_results %}Deactivate{% else %}Remove{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-4 mb-0 text-muted">No courses yet. Create your first course to add examinations.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

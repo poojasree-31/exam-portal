@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{% if slot %}Edit Slot{% else %}Create Slot{% endif %} - Examiner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">{% if slot %}Edit Examination Slot{% else %}Create Examination Slot{% endif %}</h1>
+
+                <form method="POST">
+                    {% if slot %}
+                        <div class="mb-3">
+                            <label class="form-label">Examination</label>
+                            <input type="text" class="form-control" value="{{ slot.examination.exam_name }} ({{ slot.examination.course.course_code }})" disabled>
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="examination_id" class="form-label">Assigned Examination *</label>
+                            <select class="form-select" id="examination_id" name="examination_id" required>
+                                <option value="">-- Select Assigned Examination --</option>
+                                {% for ex in assigned_exams %}
+                                    <option value="{{ ex.id }}" {% if selected_exam_id == ex.id %}selected{% endif %}>
+                                        {{ ex.course.course_code }} - {{ ex.exam_name }}
+                                        [{{ ex.status }}: {{ ex.slot_creation_start }} to {{ ex.slot_creation_end }}]
+                                        {% if ex.is_slot_creation_open() %}(Open){% else %}(Closed){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if not assigned_exams %}
+                                <div class="form-text text-danger">You are not assigned to any examination yet.</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="slot_date" class="form-label">Slot Date *</label>
+                            <input type="date" class="form-control" id="slot_date" name="slot_date"
+                                   min="{{ today_str }}"
+                                   value="{{ slot.slot_date.isoformat() if slot else today_str }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="capacity" class="form-label">Student Capacity *</label>
+                            <input type="number" class="form-control" id="capacity" name="capacity" min="1"
+                                   value="{{ slot.capacity if slot else 1 }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="start_time" class="form-label">Start Time *</label>
+                            <input type="time" class="form-control" id="start_time" name="start_time"
+                                   value="{{ slot.start_time.strftime('%H:%M') if slot else '' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="end_time" class="form-label">End Time *</label>
+                            <input type="time" class="form-control" id="end_time" name="end_time"
+                                   value="{{ slot.end_time.strftime('%H:%M') if slot else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if slot %}Save Changes{% else %}Create Slot{% endif %}
+                        </button>
+                        <a href="{{ url_for('examiner.slots_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

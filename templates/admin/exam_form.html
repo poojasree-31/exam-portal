@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{% if exam %}Edit Examination{% else %}Create Examination{% endif %} - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">{% if exam %}Edit Examination{% else %}Create Examination{% endif %}</h1>
+                {% if not courses %}
+                    <div class="alert alert-warning">
+                        No active courses found. Please <a href="{{ url_for('admin.course_create') }}">create a course</a> first.
+                    </div>
+                {% endif %}
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="course_id" class="form-label">Course *</label>
+                            <select class="form-select" id="course_id" name="course_id" required>
+                                <option value="">-- Select Course --</option>
+                                {% for c in courses %}
+                                    <option value="{{ c.id }}" {% if exam and exam.course_id == c.id %}selected{% endif %}>
+                                        {{ c.course_code }} - {{ c.course_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="exam_type" class="form-label">Examination Type *</label>
+                            <select class="form-select" id="exam_type" name="exam_type" required>
+                                {% for t in exam_types %}
+                                    <option value="{{ t }}" {% if exam and exam.exam_type == t %}selected{% endif %}>
+                                        {{ t }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="exam_name" class="form-label">Examination Name *</label>
+                        <input type="text" class="form-control" id="exam_name" name="exam_name"
+                               value="{{ exam.exam_name if exam else '' }}" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="duration_minutes" class="form-label">Duration (minutes) *</label>
+                            <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" min="1"
+                                   value="{{ exam.duration_minutes if exam else 30 }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="max_marks" class="form-label">Maximum Marks *</label>
+                            <input type="number" class="form-control" id="max_marks" name="max_marks" min="1"
+                                   value="{{ exam.max_marks if exam else 100 }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="status" class="form-label">Status *</label>
+                            <select class="form-select" id="status" name="status" required>
+                                {% for st in exam_statuses %}
+                                    <option value="{{ st }}" {% if exam and exam.status == st %}selected{% endif %}>
+                                        {{ st }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <h2 class="h6 mt-2 mb-2 text-muted">Timeline Dates (Booking must start after Slot Creation ends)</h2>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="slot_creation_start" class="form-label">Slot Creation Start *</label>
+                            <input type="date" class="form-control" id="slot_creation_start" name="slot_creation_start"
+                                   value="{{ exam.slot_creation_start.isoformat() if exam else '' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="slot_creation_end" class="form-label">Slot Creation End *</label>
+                            <input type="date" class="form-control" id="slot_creation_end" name="slot_creation_end"
+                                   value="{{ exam.slot_creation_end.isoformat() if exam else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="booking_start" class="form-label">Booking Start *</label>
+                            <input type="date" class="form-control" id="booking_start" name="booking_start"
+                                   value="{{ exam.booking_start.isoformat() if exam else '' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="booking_end" class="form-label">Booking End *</label>
+                            <input type="date" class="form-control" id="booking_end" name="booking_end"
+                                   value="{{ exam.booking_end.isoformat() if exam else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if exam %}Save Changes{% else %}Create Examination{% endif %}
+                        </button>
+                        <a href="{{ url_for('admin.exams_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+/* Minimal custom styles layered on top of Bootstrap */
+body {
+    min-height: 100vh;
+}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Evaluate Student{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8"><div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4">Evaluate: {{ booking.student.user.full_name }} ({{ booking.student.roll_number }})</h1>
+    <p class="text-muted">{{ exam.exam_name }} | Exam maximum: {{ exam.max_marks }} marks</p>
+    <form method="POST">
+        <table class="table align-middle">
+            <thead><tr><th>Criterion</th><th>Weightage</th><th style="width:160px">Marks (max)</th></tr></thead>
+            <tbody>
+            {% for r in rubrics %}
+                <tr>
+                    <td>{{ r.criterion_name }}<div class="small text-muted">{{ r.description or '' }}</div></td>
+                    <td>{{ r.weightage }}%</td>
+                    <td><input type="number" step="0.5" min="0" max="{{ r.max_marks }}" class="form-control" name="marks_{{ r.id }}" required
+                        value="{% if evaluation %}{% for sc in evaluation.scores %}{% if sc.rubric_id == r.id %}{{ sc.marks_awarded }}{% endif %}{% endfor %}{% endif %}">
+                        <div class="form-text">out of {{ r.max_marks }}</div></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div class="mb-3"><label class="form-label">Remarks</label>
+            <textarea class="form-control" name="remarks" rows="3">{{ evaluation.remarks if evaluation and evaluation.remarks else '' }}</textarea></div>
+        <button class="btn btn-primary">Save Evaluation</button>
+        <a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}" class="btn btn-outline-secondary">Back</a>
+    </form>
+</div></div></div></div>
+{% endblock %}

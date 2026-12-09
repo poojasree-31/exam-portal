@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Change Examiner{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7"><div class="card shadow-sm"><div class="card-body p-4">
+<h1 class="h4">Change examiner for slot #{{ slot.id }}</h1>
+<p class="text-muted">{{ slot.examination.exam_name }} | {{ slot.slot_date }} {{ slot.start_time.strftime('%H:%M') }}-{{ slot.end_time.strftime('%H:%M') }}<br>Current examiner: {{ slot.examiner.name }}</p>
+{% if options %}<form method="POST">
+<div class="mb-3"><label class="form-label">New examiner *</label><select name="examiner_id" class="form-select" required>
+<option value="">-- choose --</option>{% for e in options %}<option value="{{ e.id }}">{{ e.name }} ({{ e.department or 'No Dept' }})</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="form-label">Reason</label><input name="reason" class="form-control" maxlength="255"></div>
+<button class="btn btn-primary">Change Examiner</button> <a class="btn btn-outline-secondary" href="{{ url_for('admin.slots_list') }}">Cancel</a>
+</form>{% else %}<div class="alert alert-warning">No other approved examiner is assigned to this examination. Assign one on the examination page first.</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('admin.slots_list') }}">Back</a>{% endif %}
+</div></div></div></div>{% endblock %}

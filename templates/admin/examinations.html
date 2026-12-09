@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Examinations - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Examinations</h1>
+    <a href="{{ url_for('admin.exam_create') }}" class="btn btn-primary">+ Create Examination</a>
+</div>
+
+<form method="GET" class="d-flex gap-2 mb-3">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or ID">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+    <a href="{{ request.path }}" class="btn btn-outline-secondary">Reset</a>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if exams %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Examination</th>
+                            <th>Course</th>
+                            <th>Type</th>
+                            <th>Slot Creation</th>
+                            <th>Booking Period</th>
+                            <th>Weightage</th>
+                            <th>Examiners</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td class="fw-semibold">{{ exam.exam_name }}</td>
+                            <td>{{ exam.course.course_code }}</td>
+                            <td>{{ exam.exam_type }}</td>
+                            <td class="small">{{ exam.slot_creation_start }} to {{ exam.slot_creation_end }}</td>
+                            <td class="small">{{ exam.booking_start }} to {{ exam.booking_end }}</td>
+                            <td>
+                                <span class="badge {% if exam.active_rubrics_weightage == 100 %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                    {{ exam.active_rubrics_weightage }}%
+                                </span>
+                            </td>
+                            <td>{{ exam.exam_examiners|length }}</td>
+                            <td><span class="badge bg-secondary">{{ exam.status }}</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('admin.exam_detail', exam_id=exam.id) }}" class="btn btn-sm btn-outline-info">View</a>
+                                    <a href="{{ url_for('admin.rubrics_manage', exam_id=exam.id) }}" class="btn btn-sm btn-outline-dark">Rubrics</a>
+                                    <a href="{{ url_for('admin.exam_edit', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form method="POST" action="{{ url_for('admin.exam_delete', exam_id=exam.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            {% if exam.has_bookings_or_results %}Close{% else %}Remove{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-4 mb-0 text-muted">No examinations created yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

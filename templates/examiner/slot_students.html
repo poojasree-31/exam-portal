@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Booked Students - Examiner{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">Students Booked in Slot</h1>
+        <p class="text-muted mb-0">
+            <strong>{{ slot.examination.exam_name }}</strong> |
+            {{ slot.slot_date }} ({{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}) |
+            Capacity: {{ slot.active_bookings_count }} / {{ slot.capacity }}
+        </p>
+    </div>
+    <a href="{{ url_for('examiner.slots_list') }}" class="btn btn-outline-secondary">Back to My Slots</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if slot.bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Roll Number</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Contact</th>
+                            <th>Booked On</th>
+                            <th>Status</th>
+                            <th>Marks</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in slot.bookings %}
+                        <tr>
+                            <td class="fw-semibold">{{ b.student.user.full_name }}</td>
+                            <td>{{ b.student.roll_number }}</td>
+                            <td>{{ b.student.user.email }}</td>
+                            <td>{{ b.student.department or '—' }}</td>
+                            <td>{{ b.student.contact or '—' }}</td>
+                            <td class="small">{{ b.booking_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <span class="badge {% if b.status == 'Booked' %}bg-primary{% elif b.status == 'Completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ b.status }}
+                                </span>
+                            </td>
+                            <td>{% if b.evaluation %}{{ b.evaluation.total_marks }} / {{ slot.examination.max_marks }}{% else %}—{% endif %}</td>
+                            <td class="text-end">
+                                {% if b.status != 'Cancelled' and not slot.examination.results_published %}
+                                    <a href="{{ url_for('examiner.evaluate', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">{% if b.evaluation %}Edit Marks{% else %}Evaluate{% endif %}</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-4 mb-0 text-muted">No students have booked this slot yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
