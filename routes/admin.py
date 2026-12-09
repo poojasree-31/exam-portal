@@ -735,6 +735,26 @@ def students_list():
     return render_template("admin/students.html", students=query.order_by(StudentProfile.id.desc()).all(), q=q)
 
 
+@admin_bp.route("/students/<int:student_id>/delete", methods=["POST"])
+@role_required("admin")
+def student_delete(student_id):
+    profile = db.get_or_404(StudentProfile, student_id)
+    user = profile.user
+    name = user.full_name
+    # Remember booked slots so their seats can be freed after deletion
+    slots = [booking.slot for booking in profile.bookings]
+    # Deleting the user cascades to the profile, bookings,
+    # evaluations and booking-change records
+    db.session.delete(user)
+    db.session.flush()
+    for slot in slots:
+        _sync_slot_status(slot)
+    db.session.commit()
+    flash(f"Student {name} has been removed.", "success")
+    return redirect(url_for("admin.students_list"))
+                          
+
+
 @admin_bp.route("/bookings")
 @role_required("admin")
 def bookings_list():
