@@ -735,10 +735,13 @@ def students_list():
     return render_template("admin/students.html", students=query.order_by(StudentProfile.id.desc()).all(), q=q)
 
 
-@admin_bp.route("/students/<int:student_id>/delete", methods=["POST"])
+@admin_bp.route("/students/<int:student_id>/delete", methods=["GET", "POST"])
 @role_required("admin")
 def student_delete(student_id):
     profile = db.get_or_404(StudentProfile, student_id)
+    if request.method == "GET":
+        # Confirmation page first, so removal is never one stray click
+            return render_template("admin/student_delete.html", student=profile)
     user = profile.user
     name = user.full_name
     # Remember booked slots so their seats can be freed after deletion
