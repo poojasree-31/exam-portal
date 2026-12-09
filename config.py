@@ -23,6 +23,9 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = _database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+        # Check connections before use and recycle them regularly, so
+        # stale Postgres connections don't cause one-off 500 errors
+        SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
 
     # Default Admin account created automatically on first run.
     # Override DEFAULT_ADMIN_PASSWORD in the host's env vars before
