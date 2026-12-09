@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Remove Student - Admin{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Remove Student</h1>
+<div class="card shadow-sm"><div class="card-body">
+<p>Remove <strong>{{ student.user.full_name }}</strong> ({{ student.roll_number }}, {{ student.user.email }})?</p>
+<p class="text-muted">This permanently deletes the student account, their bookings, evaluations and booking history, and frees any slots they booked. This cannot be undone.</p>
+<form method="POST" class="d-flex gap-2">
+<button class="btn btn-danger" type="submit">Remove student</button>
+<a class="btn btn-outline-secondary" href="{{ url_for('admin.students_list') }}">Cancel</a>
+</form>
+</div></div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
