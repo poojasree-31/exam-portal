@@ -185,11 +185,16 @@ def make_temp_password(length=10):
     return "".join(secrets.choice(chars) for _ in range(length))
 
 
-def email_temp_password(user):
-    """Set a random temporary password and email it. Returns (password, really_sent)."""
+def email_temp_password(user, commit_only_if_sent=False):
+    """Email a random temporary password. Returns (password, really_sent).
+
+    With commit_only_if_sent (the public forgot-password flow), the new
+    password is only saved when the email really went out, so nobody is
+    locked out when mail is not configured. The admin reset flow keeps
+    the default: the password is always set, and the admin is shown it
+    when the email could not be sent.
+    """
     temp = make_temp_password()
-    user.set_password(temp)
-    db.session.commit()
     body = (
         f"Hello {user.full_name},\n\n"
         f"Your temporary password for the Examination Management Portal is:\n\n"
@@ -198,7 +203,11 @@ def email_temp_password(user):
         "'Change Password' in the top menu.\n"
     )
     sent = send_mail(user.email, "Your Exam Portal password", body)
-    return temp, sent
+    if sent or not commit_only_if_sent:
+        user.set_password(temp)
+        db.session.commit()
+        return temp, sent
+    return None, False
 
 
 @auth_bp.route("/forgot-password", methods=["GET", "POST"])
@@ -206,8 +215,11 @@ def forgot_password():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         user = User.query.filter_by(email=email).first()
-        if user is not None and user.role in ("student", "examiner"):
-            email_temp_password(user)
+        if user is not None:
+            # Works for every role, admin included, now that the admin
+            # login email is a real mailbox. The password only changes
+            # if the email really sent.
+            email_temp_password(user, commit_only_if_sent=True)
         # Same message either way so nobody can test which emails exist
         flash("If that email is registered, a new password has been sent to it.", "info")
         return redirect(url_for("auth.login"))
