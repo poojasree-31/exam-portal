@@ -28,8 +28,10 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
 
     # Default Admin account created automatically on first run.
-    # Override DEFAULT_ADMIN_PASSWORD in the host's env vars before
-    # the first deploy if you do not want the demo password.
+    # The admin password comes only from the host's env vars
+    # (DEFAULT_ADMIN_PASSWORD); there is no built-in fallback password.
+    # Setting DEFAULT_ADMIN_EMAIL also updates the existing admin's
+    # login email on the next restart.
     DEFAULT_ADMIN_EMAIL = os.environ.get("DEFAULT_ADMIN_EMAIL", "admin@emp.local")
-    DEFAULT_ADMIN_PASSWORD = os.environ.get("DEFAULT_ADMIN_PASSWORD", "Admin@123")
+    DEFAULT_ADMIN_PASSWORD = os.environ.get("DEFAULT_ADMIN_PASSWORD")
     DEFAULT_ADMIN_NAME = "System Admin"
