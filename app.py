@@ -23,18 +23,34 @@ def load_user(user_id):
 
 
 def create_default_admin(app):
-    """Create the initial Admin user automatically if no admin exists yet."""
+    """Create the initial Admin user if none exists yet.
+
+    If an admin already exists and DEFAULT_ADMIN_EMAIL names a
+    different, unused email, the admin's login email is updated to it,
+    so the admin address can be moved to a real mailbox by env var.
+    """
     existing_admin = User.query.filter_by(role="admin").first()
-    if existing_admin is None:
-        admin = User(
-            email=app.config["DEFAULT_ADMIN_EMAIL"],
-            full_name=app.config["DEFAULT_ADMIN_NAME"],
-            role="admin",
-            is_active=True,
-        )
-        admin.set_password(app.config["DEFAULT_ADMIN_PASSWORD"])
-        db.session.add(admin)
-        db.session.commit()
+    if existing_admin is not None:
+        wanted = (app.config.get("DEFAULT_ADMIN_EMAIL") or "").strip().lower()
+        if wanted and existing_admin.email != wanted:
+            if User.query.filter_by(email=wanted).first() is None:
+                existing_admin.email = wanted
+                db.session.commit()
+        return
+    password = app.config.get("DEFAULT_ADMIN_PASSWORD")
+    if not password:
+        print("[admin] DEFAULT_ADMIN_PASSWORD is not set; "
+              "skipping default admin creation.")
+        return
+    admin = User(
+        email=app.config["DEFAULT_ADMIN_EMAIL"],
+        full_name=app.config["DEFAULT_ADMIN_NAME"],
+        role="admin",
+        is_active=True,
+    )
+    admin.set_password(password)
+    db.session.add(admin)
+    db.session.commit()
 
 
 def ensure_schema_columns():
